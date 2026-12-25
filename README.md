@@ -1,6 +1,15 @@
 # 🌐 Himel Debnath — Data Science & AI Portfolio Website
 
-Live URL: **[https://himel7009.github.io](https://himel7009.github.io)**
+**Live site:** https://himel7009.github.io
+
+Projects you can try online:
+
+| Project | Live link | Code |
+| --- | --- | --- |
+| Tenk, 10,000 hours tracker | https://tenk-hours.netlify.app | [tenk-hours](https://github.com/himel7009/tenk-hours) |
+| Calculus Navigator | https://calculus-nav.netlify.app | [calculus-navigator](https://github.com/himel7009/calculus-navigator) |
+| Customer churn prediction | https://himel7009.github.io/demos/churn/ | [Customer-Churn-Prediction](https://github.com/himel7009/Customer-Churn-Prediction) |
+| CineMatch movie recommender | https://himel7009.github.io/demos/cinematch/ | [Movie-Recommendation-System](https://github.com/himel7009/Movie-Recommendation-System) |
 
 The official personal portfolio website for **Himel Debnath**, highlighting research in **Brain Metastasis Deep Learning Segmentation**, **Alzheimer's Comparative Classification**, **Power BI Business Intelligence Dashboards**, and applied AI platforms.
 
