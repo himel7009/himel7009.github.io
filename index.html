@@ -7,6 +7,11 @@
   <meta name="description" content="Portfolio of Himel Debnath — Data Scientist Aspirant, AI & ML Engineer specializing in Medical Image Segmentation (PyTorch), Data Analytics & Power BI (DAX)." />
   <meta name="keywords" content="Himel Debnath, Data Scientist, Machine Learning, Deep Learning, Medical Imaging, Brain Metastasis Segmentation, Power BI, PyTorch, IUB" />
   <meta name="author" content="Himel Debnath" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://himel7009.github.io/" />
+  <meta property="og:title" content="Himel Debnath | Data Science &amp; AI" />
+  <meta property="og:description" content="Medical image segmentation, machine learning and data projects, with demos you can try in your browser." />
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -35,10 +40,10 @@
   </script>
 
   <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@0.469.0"></script>
 
   <!-- Custom Styles -->
-  <link rel="stylesheet" href="style.css?v=20261020" />
+  <link rel="stylesheet" href="style.css?v=20261225" />
 </head>
 
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 min-h-screen selection:bg-brand-500 selection:text-white">
@@ -80,7 +85,7 @@
         </button>
 
         <!-- View Resume Button -->
-        <a href="resume.html" target="_blank" class="hidden sm:inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 bg-white dark:bg-slate-900/60 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-all shadow-sm">
+        <a href="resume.html" target="_blank" rel="noopener" class="hidden sm:inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 bg-white dark:bg-slate-900/60 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-all shadow-sm">
           <i data-lucide="file-text" class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400"></i>
           <span>Interactive Resume</span>
         </a>
@@ -107,7 +112,7 @@
       <a href="#education" class="block text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 py-1 mobile-link">Education</a>
       <a href="#contact" class="block text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 py-1 mobile-link">Contact</a>
       <div class="pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-2">
-        <a href="resume.html" target="_blank" class="flex items-center justify-center gap-2 text-xs font-semibold py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200">
+        <a href="resume.html" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 text-xs font-semibold py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200">
           <i data-lucide="file-text" class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400"></i> View Interactive Resume
         </a>
       </div>
@@ -164,12 +169,12 @@
           <span>Dhaka, Bangladesh</span>
         </div>
         <div class="hidden sm:inline text-slate-300 dark:text-slate-700">•</div>
-        <a href="https://github.com/himel7009" target="_blank" class="flex items-center gap-1.5 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+        <a href="https://github.com/himel7009" target="_blank" rel="noopener" class="flex items-center gap-1.5 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
           <i data-lucide="github" class="w-4 h-4"></i>
           <span>github.com/himel7009</span>
         </a>
         <div class="hidden sm:inline text-slate-300 dark:text-slate-700">•</div>
-        <a href="https://www.kaggle.com/debnathhimel" target="_blank" class="flex items-center gap-1.5 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
+        <a href="https://www.kaggle.com/debnathhimel" target="_blank" rel="noopener" class="flex items-center gap-1.5 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
           <i data-lucide="award" class="w-4 h-4 text-sky-500 dark:text-sky-400"></i>
           <span>kaggle.com/debnathhimel</span>
         </a>
@@ -338,6 +343,7 @@
           <input 
             type="text" 
             id="project-search" 
+            aria-label="Search projects"
             placeholder="Search PyTorch, DAX, Power BI..." 
             class="w-full pl-9 pr-4 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:outline-none text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 shadow-sm transition-colors"
           />
@@ -347,7 +353,7 @@
       <!-- Category Filter Tabs -->
       <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3" id="category-tabs">
         <button data-cat="all" class="cat-tab px-4 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition-all shadow-sm">
-          All Projects (6)
+          All Projects
         </button>
         <button data-cat="bi" class="cat-tab px-4 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-300 dark:hover:text-white dark:border-slate-800 transition-all">
           Data Analytics &amp; BI
@@ -505,11 +511,11 @@
             <h3 class="text-lg font-bold text-slate-900 dark:text-white">Online Profiles</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400">Inspect public source code, Kaggle notebooks, and live analytics dashboards.</p>
             <div class="pt-2 space-y-1.5 text-xs">
-              <a href="https://github.com/himel7009" target="_blank" class="flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white transition-colors">
+              <a href="https://github.com/himel7009" target="_blank" rel="noopener" class="flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white transition-colors">
                 <i data-lucide="github" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400"></i>
                 <span>GitHub: @himel7009</span>
               </a>
-              <a href="https://www.kaggle.com/debnathhimel" target="_blank" class="flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
+              <a href="https://www.kaggle.com/debnathhimel" target="_blank" rel="noopener" class="flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">
                 <i data-lucide="award" class="w-3.5 h-3.5 text-sky-500 dark:text-sky-400"></i>
                 <span>Kaggle: @debnathhimel</span>
               </a>
@@ -539,19 +545,19 @@
       </div>
       <div class="flex items-center gap-6">
         <a href="#home" class="hover:text-slate-900 dark:hover:text-white transition-colors">Back to top ↑</a>
-        <a href="https://github.com/himel7009" target="_blank" class="hover:text-slate-900 dark:hover:text-white transition-colors">GitHub</a>
-        <a href="https://www.kaggle.com/debnathhimel" target="_blank" class="hover:text-slate-900 dark:hover:text-white transition-colors">Kaggle</a>
-        <a href="resume.html" target="_blank" class="hover:text-slate-900 dark:hover:text-white transition-colors">Resume</a>
+        <a href="https://github.com/himel7009" target="_blank" rel="noopener" class="hover:text-slate-900 dark:hover:text-white transition-colors">GitHub</a>
+        <a href="https://www.kaggle.com/debnathhimel" target="_blank" rel="noopener" class="hover:text-slate-900 dark:hover:text-white transition-colors">Kaggle</a>
+        <a href="resume.html" target="_blank" rel="noopener" class="hover:text-slate-900 dark:hover:text-white transition-colors">Resume</a>
       </div>
     </div>
   </footer>
 
   <!-- INTERACTIVE PROJECT DETAILS MODAL -->
-  <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+  <div id="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full p-6 sm:p-8 space-y-6 modal-animate shadow-2xl relative max-h-[90vh] overflow-y-auto">
       
       <!-- Close Button -->
-      <button id="modal-close-btn" class="absolute top-5 right-5 p-2 rounded-lg text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+      <button id="modal-close-btn" aria-label="Close" class="absolute top-5 right-5 p-2 rounded-lg text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
 
@@ -583,13 +589,13 @@
   </div>
 
   <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-xl flex items-center gap-2 border border-slate-700">
+  <div id="toast" role="status" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-xl flex items-center gap-2 border border-slate-700">
     <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i>
     <span id="toast-message">Copied to clipboard!</span>
   </div>
 
   <!-- Scripts -->
-  <script src="data.js?v=20261020"></script>
-  <script src="app.js?v=20261020"></script>
+  <script src="data.js?v=20261225"></script>
+  <script src="app.js?v=20261225"></script>
 </body>
 </html>

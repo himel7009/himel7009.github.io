@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Will this customer leave? Churn model demo by Himel Debnath</title>
+  <meta name="description" content="Change a bank customer's details and watch a trained XGBoost model re-score their risk of leaving, live in your browser.">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600&family=Zilla+Slab:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #e4eee6; --rule: #b7cdbd; --ink: #12291d; --soft: #456152;
+      --green: #1d6b45; --stamp: #a92c22; --sheet: #f6faf6;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 "Public Sans", system-ui, sans-serif; }
+    a { color: var(--green); }
+    :focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+    .wrap { max-width: 68rem; margin: 0 auto; padding: 1.25rem 1.25rem 4rem; }
+    .back { font-size: .9rem; }
+    h1, h2, .figure { font-family: "Zilla Slab", Georgia, serif; }
+    h1 { font-size: clamp(2.1rem, 6vw, 3.4rem); line-height: 1.05; margin: 1.5rem 0 .5rem; font-weight: 700; }
+    .lead { max-width: 60ch; margin: 0 0 1.25rem; }
+    h2 { font-size: 1.4rem; margin: 0 0 .5rem; }
+    .samples { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; align-items: center; }
+    button { font: inherit; font-weight: 600; color: var(--green); background: none; border: 1.5px solid var(--green); border-radius: 4px; padding: .5rem .8rem; min-height: 44px; cursor: pointer; }
+    button:hover { background: var(--green); color: #fff; }
+    .book { display: grid; grid-template-columns: 1fr 1fr; background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; }
+    .page { padding: 1.5rem; min-width: 0; }
+    .page + .page { border-left: 2px dashed var(--rule); }
+    .row { display: grid; grid-template-columns: 1fr 1.2fr; gap: .25rem 1rem; align-items: center; min-height: 3.1rem; border-bottom: 1px solid var(--rule); }
+    .row output { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 5.2rem; text-align: right; }
+    .slide { display: flex; align-items: center; gap: .75rem; }
+    input[type=range] { flex: 1; min-width: 0; accent-color: var(--green); height: 2rem; }
+    select { font: inherit; width: 100%; min-height: 40px; background: #fff; color: inherit; border: 1px solid var(--soft); border-radius: 4px; padding: 0 .5rem; }
+    .figure { font-size: clamp(4.5rem, 14vw, 7.5rem); font-weight: 700; line-height: .9; font-variant-numeric: tabular-nums; }
+    .stay .figure { color: var(--green); } .leave .figure { color: var(--stamp); }
+    .verdict { font-size: 1.1rem; margin: .5rem 0 1rem; }
+    .track { position: relative; height: 14px; background: var(--rule); border-radius: 3px; margin-bottom: 1.6rem; }
+    .fill { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--green); transition: width .25s; }
+    .leave .fill { background: var(--stamp); }
+    .mark { position: absolute; left: 50%; top: -4px; bottom: -4px; border-left: 2px solid var(--ink); }
+    .mark span { position: absolute; top: 100%; left: 0; transform: translateX(-50%); white-space: nowrap; font-size: .8rem; color: var(--soft); }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    td { border-bottom: 1px solid var(--rule); padding: .55rem 0; vertical-align: top; }
+    td:last-child { text-align: right; white-space: nowrap; font-weight: 600; padding-left: 1rem; }
+    .down { color: var(--green); } .up { color: var(--stamp); }
+    .note { max-width: 68ch; color: var(--soft); margin-top: 2rem; }
+    .mini { display: none; }
+    @media (max-width: 760px) {
+      .mini { display: block; position: sticky; top: 0; z-index: 1; margin: 0; padding: .6rem 0; background: var(--sheet); border-bottom: 2px solid var(--green); font-weight: 600; }
+      .book { grid-template-columns: 1fr; }
+      .page + .page { border-left: 0; border-bottom: 2px dashed var(--rule); order: -1; }
+      .page { padding: 1.1rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="../../#projects">Back to Himel's portfolio</a>
+    <h1>Will this customer leave the bank?</h1>
+    <p class="lead">Change anything about the customer. A model trained on 8,000 bank customers scores them again as you go.</p>
+    <div class="samples"><span>Start from:</span>
+      <button type="button" data-sample="risk">Someone likely to leave</button>
+      <button type="button" data-sample="safe">Someone likely to stay</button>
+    </div>
+    <main class="book">
+      <form class="page" id="form" aria-label="Customer details"></form>
+      <section class="page" id="result">
+        <h2>Chance of leaving</h2>
+        <div class="figure" id="figure">&nbsp;</div>
+        <p class="verdict" id="verdict" role="status">Loading the model…</p>
+        <div class="track" aria-hidden="true"><div class="fill" id="fill"></div><div class="mark"><span>50%: flagged as leaving</span></div></div>
+        <h2>What if one thing changed?</h2>
+        <table><tbody id="whatif"></tbody></table>
+      </section>
+    </main>
+    <p class="note">This is the project's XGBoost model, running in your browser. Nothing you enter leaves this page. On 2,000 customers it had never seen, its ROC-AUC was 0.863. The data is a public teaching dataset, and the model shows what goes together with leaving, not what causes it. <a href="https://github.com/himel7009/Customer-Churn-Prediction">See the code</a>.</p>
+  </div>
+  <script src="score.js"></script>
+  <script>
+    const euro = n => '€' + n.toLocaleString('en-GB');
+    const FIELDS = [
+      { key: 'Age', label: 'Age', min: 18, max: 92 },
+      { key: 'Geography', label: 'Country', options: [['France', 'France'], ['Germany', 'Germany'], ['Spain', 'Spain']] },
+      { key: 'Gender', label: 'Gender', options: [['Female', 'Female'], ['Male', 'Male']] },
+      { key: 'NumOfProducts', label: 'Bank products', min: 1, max: 4 },
+      { key: 'IsActiveMember', label: 'Active member', options: [[1, 'Yes'], [0, 'No']] },
+      { key: 'Balance', label: 'Balance', min: 0, max: 250000, step: 5000, show: euro },
+      { key: 'EstimatedSalary', label: 'Yearly salary', min: 5000, max: 200000, step: 5000, show: euro },
+      { key: 'CreditScore', label: 'Credit score', min: 350, max: 850, step: 5 },
+      { key: 'Tenure', label: 'Years with the bank', min: 0, max: 10 },
+      { key: 'HasCrCard', label: 'Has a credit card', options: [[1, 'Yes'], [0, 'No']] },
+    ];
+    const SAMPLES = {
+      risk: { Age: 48, Geography: 'Germany', Gender: 'Female', NumOfProducts: 1, IsActiveMember: 0, Balance: 120000, EstimatedSalary: 95000, CreditScore: 620, Tenure: 3, HasCrCard: 1 },
+      safe: { Age: 33, Geography: 'France', Gender: 'Male', NumOfProducts: 2, IsActiveMember: 1, Balance: 0, EstimatedSalary: 100000, CreditScore: 700, Tenure: 6, HasCrCard: 1 },
+    };
+    // Changes a bank could hope for or fear, offered only when they apply
+    const CHANGES = [
+      ['They took a second product', c => c.NumOfProducts === 1, { NumOfProducts: 2 }],
+      ['They took a third product', c => c.NumOfProducts === 2, { NumOfProducts: 3 }],
+      ['They went down to two products', c => c.NumOfProducts > 2, { NumOfProducts: 2 }],
+      ['They became an active member', c => !c.IsActiveMember, { IsActiveMember: 1 }],
+      ['They stopped being active', c => c.IsActiveMember, { IsActiveMember: 0 }],
+      ['They emptied their account', c => c.Balance > 0, { Balance: 0 }],
+      ['They were ten years older', c => c.Age <= 82, c => ({ Age: c.Age + 10 })],
+      ['They were ten years younger', c => c.Age > 82, c => ({ Age: c.Age - 10 })],
+    ];
+    const $ = id => document.getElementById(id);
+    let model, customer;
+
+    // On a phone the score scrolls away, so repeat it above the controls
+    const mini = Object.assign(document.createElement('p'), { className: 'mini' });
+    mini.setAttribute('aria-hidden', 'true');
+    $('form').append(mini);
+
+    for (const f of FIELDS) {
+      const row = document.createElement('div');
+      row.className = 'row';
+      const label = Object.assign(document.createElement('label'), { htmlFor: f.key, textContent: f.label });
+      let input;
+      if (f.options) {
+        input = document.createElement('select');
+        f.options.forEach(([v, t]) => input.add(new Option(t, v)));
+        row.append(label, input);
+      } else {
+        input = Object.assign(document.createElement('input'), { type: 'range', min: f.min, max: f.max, step: f.step || 1 });
+        const slide = document.createElement('div');
+        slide.className = 'slide';
+        f.out = document.createElement('output');
+        f.out.htmlFor = f.key;
+        slide.append(input, f.out);
+        row.append(label, slide);
+      }
+      input.id = f.key;
+      f.input = input;
+      input.addEventListener('input', () => {
+        customer[f.key] = typeof customer[f.key] === 'number' ? Number(input.value) : input.value;
+        update();
+      });
+      $('form').append(row);
+    }
+
+    function load(sample) {
+      customer = { ...SAMPLES[sample] };
+      FIELDS.forEach(f => { f.input.value = customer[f.key]; });
+      update();
+    }
+
+    function update() {
+      FIELDS.filter(f => f.out).forEach(f => {
+        const text = f.show ? f.show(customer[f.key]) : customer[f.key];
+        f.out.textContent = text;
+        f.input.setAttribute('aria-valuetext', text);
+      });
+      if (!model) return;
+      const p = churnProbability(model, customer);
+      const leaving = p >= 0.5;
+      $('result').className = 'page ' + (leaving ? 'leave' : 'stay');
+      $('figure').textContent = percent(p);
+      mini.textContent = `Chance of leaving: ${percent(p)}`;
+      $('fill').style.width = p * 100 + '%';
+      $('verdict').textContent = leaving ? 'The model expects this customer to leave.'
+        : p >= 0.35 ? 'Worth watching, but the model expects them to stay.' : 'The model expects this customer to stay.';
+      $('whatif').replaceChildren(...CHANGES.filter(([, applies]) => applies(customer)).map(([text, , change]) => {
+        const q = churnProbability(model, { ...customer, ...(typeof change === 'function' ? change(customer) : change) });
+        const tr = document.createElement('tr');
+        const points = Math.round(q * 100) - Math.round(p * 100);
+        tr.insertCell().textContent = text;
+        const cell = tr.insertCell();
+        cell.textContent = points ? `${percent(q)} (${points > 0 ? 'up' : 'down'} ${Math.abs(points)})` : `${percent(q)} (no change)`;
+        cell.className = points > 0 ? 'up' : points < 0 ? 'down' : '';
+        return tr;
+      }));
+    }
+    const percent = p => Math.round(p * 100) + '%';
+
+    document.querySelectorAll('[data-sample]').forEach(b => b.addEventListener('click', () => load(b.dataset.sample)));
+    $('form').addEventListener('submit', e => e.preventDefault());
+    load('risk');
+    fetch('model.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(m => { model = m; update(); })
+      .catch(() => { $('verdict').textContent = 'The model did not load. Check your connection and reload the page.'; });
+  </script>
+</body>
+</html>

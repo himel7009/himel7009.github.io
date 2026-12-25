@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderProjects('all');
   renderSkills();
   initFilters();
+  updateProjectCount();
   initSearch();
   initTerminalToggle();
   initModal();
@@ -29,9 +30,7 @@ function initTheme() {
   const meshBg = document.getElementById('mesh-bg');
   const html = document.documentElement;
 
-  // Check saved theme or system preference
   const savedTheme = localStorage.getItem('theme');
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
   
   // Default to dark mode if no saved preference, or use saved preference
   let isDark = savedTheme !== null ? savedTheme === 'dark' : true;
@@ -220,7 +219,7 @@ function renderProjects(category = 'all', searchQuery = '') {
         <!-- Title & Subtitle -->
         <div>
           <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors leading-snug">
-            ${p.title}
+            <button type="button" class="text-left" aria-haspopup="dialog">${p.title}</button>
           </h3>
           <p class="text-xs text-indigo-600 dark:text-indigo-300/80 font-mono mt-1">${p.subtitle}</p>
         </div>
@@ -257,15 +256,15 @@ function renderProjects(category = 'all', searchQuery = '') {
         </div>
 
         <div class="flex items-center justify-between gap-2 pt-1" onclick="event.stopPropagation()">
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             ${p.links.map(l => `
-              <a href="${l.url}" target="_blank" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg ${l.primary ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-transparent'} transition-all" title="${l.label}">
+              <a href="${l.url}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg ${l.primary ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-transparent'} transition-all" title="${l.label}">
                 <i data-lucide="${l.icon}" class="w-3 h-3"></i>
                 <span class="text-[11px]">${l.label}</span>
               </a>
             `).join('')}
           </div>
-          <button onclick="openProjectModal('${p.id}')" class="text-xs text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors" title="View details">
+          <button onclick="openProjectModal('${p.id}')" class="p-2 -m-2 text-xs text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors" title="View details" aria-label="View details of ${p.title}">
             <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
           </button>
         </div>
@@ -276,6 +275,11 @@ function renderProjects(category = 'all', searchQuery = '') {
   if (window.lucide) {
     window.lucide.createIcons();
   }
+}
+
+function updateProjectCount() {
+  const allTab = document.querySelector('.cat-tab[data-cat="all"]');
+  if (allTab) allTab.textContent = `All Projects (${portfolioData.projects.length})`;
 }
 
 function initFilters() {
@@ -373,6 +377,8 @@ function initModal() {
   });
 }
 
+let modalOpener = null;
+
 function openProjectModal(projectId) {
   const modal = document.getElementById('project-modal');
   const project = portfolioData.projects.find(p => p.id === projectId);
@@ -400,7 +406,7 @@ function openProjectModal(projectId) {
 
   const linksContainer = document.getElementById('modal-links');
   linksContainer.innerHTML = project.links.map(l => `
-    <a href="${l.url}" target="_blank" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold ${l.primary ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20' : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700'} transition-all">
+    <a href="${l.url}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold ${l.primary ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20' : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700'} transition-all">
       <i data-lucide="${l.icon}" class="w-3.5 h-3.5"></i>
       <span>${l.label}</span>
     </a>
@@ -409,6 +415,8 @@ function openProjectModal(projectId) {
   modal.classList.remove('hidden');
   modal.classList.add('flex');
   document.body.style.overflow = 'hidden';
+  modalOpener = document.activeElement;
+  document.getElementById('modal-close-btn').focus();
 
   if (window.lucide) {
     window.lucide.createIcons();
@@ -417,10 +425,12 @@ function openProjectModal(projectId) {
 
 function closeModal() {
   const modal = document.getElementById('project-modal');
-  if (!modal) return;
+  if (!modal || modal.classList.contains('hidden')) return;
   modal.classList.add('hidden');
   modal.classList.remove('flex');
   document.body.style.overflow = '';
+  if (modalOpener) modalOpener.focus({ preventScroll: true });
+  modalOpener = null;
 }
 
 window.openProjectModal = openProjectModal;
@@ -457,11 +467,11 @@ function setupCopy(buttonId, textToCopy, toastMsg) {
 
   btn.addEventListener('click', (e) => {
     e.preventDefault();
-    navigator.clipboard.writeText(textToCopy).then(() => {
-      showToast(toastMsg);
-    }).catch(() => {
-      showToast('Copied: ' + textToCopy);
-    });
+    // Not every browser allows this (an in-app browser may not), so show the text instead
+    Promise.resolve()
+      .then(() => navigator.clipboard.writeText(textToCopy))
+      .then(() => showToast(toastMsg))
+      .catch(() => showToast('Could not copy. Here it is: ' + textToCopy));
   });
 }
 
