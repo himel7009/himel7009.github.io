@@ -14,6 +14,7 @@ The official personal portfolio website for **Himel Debnath**, highlighting rese
   * Real-time category filtering: *All*, *Data Analytics & BI*, *Deep Learning & AI*, *Applied AI & Systems*.
   * Instant search bar filtering by keyword or technology tag.
   * Interactive Project Modal showing full architecture breakdowns and links.
+* **Live Demos (`demos/`)**: the churn model and the movie recommender run in the browser. Each project's repository has the script in `scripts/` that exports its data.
 * **Technical Skills Matrix**: Visual badges categorized into Data Science/ML, Analytics/BI, Software, and Systems/CLI.
 * **Interactive Terminal View**: Easter egg showcasing Linux and Windows command-line fluency.
 * **Printable / Web-Based Resume (`resume.html`)**: Direct print-to-PDF button and downloadable `Himel_Debnath_CV.pdf`.

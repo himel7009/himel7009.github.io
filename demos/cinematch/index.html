@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CineMatch: films like the one you love, by Himel Debnath</title>
+  <meta name="description" content="Pick a film and get the ten most similar out of 4,800, compared by plot, genre, cast and director.">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --night: #14323a; --deep: #0e252c; --board: #fbf8e9; --letter: #1a1a1a; --mist: #b9d0d3; --bulb: #ffcf5c; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--night); color: #eef5f5; font: 1rem/1.5 Figtree, system-ui, sans-serif; }
+    a { color: var(--bulb); }
+    :focus-visible { outline: 3px solid var(--bulb); outline-offset: 2px; }
+    .wrap { max-width: 62rem; margin: 0 auto; padding: 1.25rem 1.25rem 4rem; }
+    h1 { font-size: 1.15rem; font-weight: 600; margin: 1.25rem 0 .75rem; }
+    .search { position: relative; max-width: 34rem; }
+    input { width: 100%; font: inherit; font-size: 1.1rem; padding: .8rem 1rem; border: 0; border-radius: 4px; background: #fff; color: #111; }
+    ul#options { position: absolute; z-index: 2; left: 0; right: 0; margin: 4px 0 0; padding: 0; list-style: none; background: #fff; color: #111; border-radius: 4px; max-height: 19rem; overflow: auto; box-shadow: 0 12px 30px #0008; }
+    #options li { padding: .65rem 1rem; cursor: pointer; }
+    #options li[aria-selected=true], #options li:hover { background: #ffe9ad; }
+    #options .none { cursor: default; background: none; }
+    .try { margin: .75rem 0 2rem; display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: center; color: var(--mist); }
+    .try button { font: inherit; background: none; border: 0; color: var(--bulb); text-decoration: underline; min-height: 44px; padding: 0; cursor: pointer; }
+    /* The lit letterboard above a cinema entrance */
+    .board { background: var(--board); color: var(--letter); border: 10px solid var(--deep); border-radius: 6px; padding: 1.25rem 1.5rem 1.4rem; box-shadow: 0 0 60px #fbf8e930; }
+    .board .letters { font-family: "Big Shoulders Display", Impact, "Arial Narrow", sans-serif; font-weight: 800; font-size: clamp(2.2rem, 9vw, 5.2rem); line-height: 1; text-transform: uppercase; overflow-wrap: anywhere; margin: 0; }
+    .board p { margin: .6rem 0 0; max-width: 70ch; }
+    h2 { font-size: 1.15rem; margin: 2.25rem 0 .25rem; }
+    ol { list-style: none; margin: 0; padding: 0; }
+    ol li { border-bottom: 1px solid #ffffff26; }
+    .film { width: 100%; display: grid; grid-template-columns: 1fr 9rem; gap: .25rem 1.5rem; align-items: center; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: .9rem .25rem; cursor: pointer; }
+    .film:hover { background: var(--deep); }
+    .film b { font-family: "Big Shoulders Display", Impact, "Arial Narrow", sans-serif; font-size: 1.75rem; line-height: 1.1; font-weight: 700; display: block; overflow-wrap: anywhere; }
+    .film small { color: var(--mist); font-size: .95rem; display: block; }
+    .score { font-size: .95rem; font-variant-numeric: tabular-nums; }
+    .bar { display: block; height: 8px; background: #ffffff26; border-radius: 2px; margin-top: 4px; }
+    .bar i { display: block; height: 100%; background: var(--bulb); border-radius: 2px; }
+    .note { color: var(--mist); max-width: 68ch; margin-top: 2.5rem; }
+    @media (max-width: 560px) { .film { grid-template-columns: 1fr 5.5rem; gap: .25rem 1rem; } .board { padding: 1rem; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a href="../../#projects">Back to Himel's portfolio</a>
+    <h1><label for="q">Name a film you love, and get ten like it</label></h1>
+    <div class="search">
+      <input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="options" aria-autocomplete="list" autocomplete="off" placeholder="Loading 4,800 films…" disabled>
+      <ul id="options" role="listbox" aria-label="Films" hidden></ul>
+    </div>
+    <div class="try" id="try"><span>Or try</span></div>
+    <main id="main" hidden>
+      <section class="board" id="board" tabindex="-1">
+        <p class="letters" id="title"></p>
+        <p id="facts"></p>
+        <p id="plot"></p>
+      </section>
+      <h2>If you liked that</h2>
+      <ol id="matches"></ol>
+    </main>
+    <p class="note" id="note">Films are compared by the words in their plot, genres, keywords, lead cast and director, using cosine similarity. A 100% match would mean identical descriptions, so 20% to 40% is a strong one. Data from the TMDB 5,000 Movies dataset, which ends in 2017. <a href="https://github.com/himel7009/Movie-Recommendation-System">See the code</a>.</p>
+  </div>
+  <script>
+    const $ = id => document.getElementById(id);
+    const TRY = [['Interstellar', '2014'], ['The Dark Knight', '2008'], ['Toy Story', '1995'], ['The Host', '2006']];
+    let films = [], overviews = [], order = [], current = -1, options = [], active = -1;
+
+    const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const name = f => f.year ? `${f.title} (${f.year})` : f.title;
+
+    function search(text) {
+      const q = plain(text.trim());
+      if (!q) return [];
+      const starts = [], words = [], inside = [];
+      for (const i of order) {
+        const at = films[i].key.indexOf(q);
+        if (at === 0) starts.push(i);
+        else if (at > 0) (films[i].key[at - 1] === ' ' ? words : inside).push(i);
+      }
+      return [...starts, ...words, ...inside].slice(0, 30);
+    }
+
+    function drawOptions() {
+      const list = $('options');
+      const open = $('q').value.trim() !== '' && document.activeElement === $('q');
+      list.replaceChildren(...options.map((film, n) => {
+        const li = document.createElement('li');
+        li.id = 'o' + n;
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', n === active);
+        li.textContent = name(films[film]);
+        li.addEventListener('mousedown', e => { e.preventDefault(); show(film); });
+        return li;
+      }));
+      if (!options.length) {
+        const li = document.createElement('li');
+        li.className = 'none';
+        li.textContent = 'No film with that name here. The list ends in 2017.';
+        list.append(li);
+      }
+      list.hidden = !open;
+      $('q').setAttribute('aria-expanded', open);
+      if (active >= 0) {
+        $('q').setAttribute('aria-activedescendant', 'o' + active);
+        $('o' + active).scrollIntoView({ block: 'nearest' });
+      } else $('q').removeAttribute('aria-activedescendant');
+    }
+
+    // The things two films share, in the order people care about
+    function shared(a, b) {
+      if (a.director && a.director === b.director) return 'Also directed by ' + a.director;
+      const cast = a.cast.filter(x => b.cast.includes(x));
+      if (cast.length) return 'Also with ' + cast.join(' and ');
+      const genres = a.genres.filter(x => b.genres.includes(x));
+      if (genres.length) return 'Also ' + genres.slice(0, 3).join(', ').toLowerCase();
+      return 'A similar story';
+    }
+
+    function show(i, fromHash) {
+      current = i;
+      const film = films[i];
+      $('q').value = '';
+      $('q').blur();
+      options = []; active = -1;
+      drawOptions();
+      $('title').textContent = film.title;
+      $('facts').textContent = [film.year, film.genres.slice(0, 3).join(', '), film.director && 'Directed by ' + film.director,
+        film.rating && `Rated ${film.rating} out of 10`].filter(Boolean).join('. ') + '.';
+      $('plot').textContent = overviews[i] || '';
+      const best = film.matches[0][1] || 1;
+      $('matches').replaceChildren(...film.matches.map(([j, score]) => {
+        const li = document.createElement('li');
+        const button = Object.assign(document.createElement('button'), { type: 'button', className: 'film' });
+        const what = document.createElement('span');
+        const title = document.createElement('b');
+        title.textContent = films[j].title;
+        const why = document.createElement('small');
+        why.textContent = [films[j].year, shared(film, films[j])].filter(Boolean).join('. ');
+        what.append(title, why);
+        const how = Object.assign(document.createElement('span'), { className: 'score', textContent: `${Math.round(score)}% alike` });
+        const bar = Object.assign(document.createElement('span'), { className: 'bar' });
+        const fill = document.createElement('i');
+        fill.style.width = score / best * 100 + '%';
+        bar.append(fill);
+        how.append(bar);
+        button.append(what, how);
+        button.addEventListener('click', () => { show(j); $('board').focus({ preventScroll: true }); $('board').scrollIntoView({ block: 'center' }); });
+        li.append(button);
+        return li;
+      }));
+      $('main').hidden = false;
+      document.title = `Films like ${name(film)} | CineMatch`;
+      if (!fromHash) history.pushState(null, '', '#' + film.slug);
+    }
+
+    $('q').addEventListener('input', () => { options = search($('q').value); active = options.length ? 0 : -1; drawOptions(); });
+    $('q').addEventListener('focus', () => { options = search($('q').value); drawOptions(); });
+    $('q').addEventListener('blur', () => { $('options').hidden = true; $('q').setAttribute('aria-expanded', false); });
+    $('q').addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' && options.length) active = (active + 1) % options.length;
+      else if (e.key === 'ArrowUp' && options.length) active = (active - 1 + options.length) % options.length;
+      else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); return show(options[active]); }
+      else if (e.key === 'Escape') { $('q').value = ''; options = []; active = -1; }
+      else return;
+      e.preventDefault();
+      drawOptions();
+    });
+
+    // Each film has its own link, so a result can be shared and Back works
+    function fromHash() {
+      const slug = decodeURIComponent(location.hash.slice(1));
+      const i = films.findIndex(f => f.slug === slug);
+      show(i >= 0 ? i : films.findIndex(f => f.title === TRY[0][0]), true);
+    }
+
+    const get = path => fetch(path).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    get('films.json').then(rows => {
+      films = rows.map(([title, year, rating, genres, director, cast, matches]) => ({
+        title, year, rating, genres, director, cast, matches, key: plain(title),
+        slug: plain(`${title} ${year}`).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+      }));
+      order = films.map((_, i) => i).sort((a, b) => films[a].key.length - films[b].key.length);
+      $('q').disabled = false;
+      $('q').placeholder = 'Search 4,800 films';
+      for (const [title, year] of TRY) {
+        const i = films.findIndex(f => f.title === title && f.year === year);
+        const b = Object.assign(document.createElement('button'), { type: 'button', textContent: title });
+        b.addEventListener('click', () => show(i));
+        $('try').append(b);
+      }
+      fromHash();
+      window.addEventListener('popstate', fromHash);
+      get('overviews.json').then(o => { overviews = o; $('plot').textContent = overviews[current]; }).catch(() => {});
+    }).catch(() => { $('q').placeholder = 'The films did not load. Reload the page.'; });
+  </script>
+</body>
+</html>
