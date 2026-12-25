@@ -73,8 +73,10 @@ const portfolioData = {
       ],
       tags: ["Power BI", "DAX", "Data Modeling", "Business Intelligence", "Excel"],
       links: [
-        { label: "Live Power BI Report", url: "https://app.powerbi.com/groups/me/reports/bf4c0504-9767-4b02-8fee-ee983966e56c/d4567582cbbf900f6079?experience=power-bi", icon: "external-link", primary: true },
-        { label: "Data Analysis Repo", url: "https://github.com/himel7009/DATA_ANALYSIS", icon: "github" }
+        // The report's own address only opens for its owner. In Power BI use
+        // File > Embed report > Publish to web, then add the public link here:
+        // { label: "Live Power BI Report", url: "https://app.powerbi.com/view?r=...", icon: "external-link", primary: true },
+        { label: "Data Analysis Repo", url: "https://github.com/himel7009/DATA_ANALYSIS", icon: "github", primary: true }
       ]
     },
     {
@@ -92,7 +94,8 @@ const portfolioData = {
       ],
       tags: ["Gemini API", "JavaScript", "Tailwind CSS", "Firebase Auth", "Firestore", "Chart.js"],
       links: [
-        { label: "GitHub Repository", url: "https://github.com/himel7009/calculus-navigator", icon: "github", primary: true }
+        { label: "Open the App", url: "https://calculus-nav.netlify.app", icon: "external-link", primary: true },
+        { label: "GitHub Repository", url: "https://github.com/himel7009/calculus-navigator", icon: "github" }
       ]
     },
     {
@@ -129,7 +132,8 @@ const portfolioData = {
       ],
       tags: ["Python", "Scikit-Learn", "Pandas", "NumPy", "EDA", "Machine Learning"],
       links: [
-        { label: "GitHub Repository", url: "https://github.com/himel7009/Customer-Churn-Prediction", icon: "github", primary: true }
+        { label: "Try the Demo", url: "demos/churn/", icon: "play", primary: true },
+        { label: "GitHub Repository", url: "https://github.com/himel7009/Customer-Churn-Prediction", icon: "github" }
       ]
     },
     {
@@ -147,7 +151,8 @@ const portfolioData = {
       ],
       tags: ["Python", "NLP / Vectorization", "Cosine Similarity", "Pandas", "Scikit-Learn"],
       links: [
-        { label: "GitHub Repository", url: "https://github.com/himel7009/Movie-Recommendation-System", icon: "github", primary: true }
+        { label: "Try the Demo", url: "demos/cinematch/", icon: "play", primary: true },
+        { label: "GitHub Repository", url: "https://github.com/himel7009/Movie-Recommendation-System", icon: "github" }
       ]
     },
     {
